@@ -104,5 +104,13 @@ Rule of thumb: throttle if you want updates during the activity, debounce if you
 - `setTimeout` does not pause your code. It schedules the callback and moves on, so anything after it runs immediately.
 - In debounce, `clearTimeout` must run before `debounceTimer` is overwritten. Clearing after `setTimeout` cancels the timer you just created.
 - Use `func.apply(this, args)`. The first argument of `apply` is `this`, and the second is an array of arguments. With `...args`, `args` is already an array, so do not wrap it as `[args]`.
-- The browser passes the event as the first argument to the listener. The wrapper must accept it (`...args`) and forward it, or the handler receives `undefined`.
+- The browser passes the event as the first argument. The wrapper must forward it, either by declaring `...args` or by using `arguments` in a regular function. Forgetting to forward means the handler receives `undefined`.
 - An arrow function uses the `this` of the scope it was written in. If the returned function is an arrow, `this` comes from `throttle` or `debounce`, not the element.
+
+## `arguments` vs rest parameters
+
+- In a regular function, every argument the caller passes is available in the built-in `arguments` object, even if no parameters are declared.
+- In the throttle bug, the event was never "lost on the way in". It was available all along. The bug was that `func.apply(this)` forwarded nothing.
+- Fix with either `func.apply(this, args)` using `...args` (preferred), or `func.apply(this, arguments)` in a regular function.
+- Arrow functions have no `arguments` of their own. They use the enclosing function's, so inside a returned arrow, `arguments` would be `debounce`'s `(func, delay)`, not the event. Use `...args` instead.
+- `args` (rest) is a real array. `arguments` is only array-like. `apply` accepts both.
